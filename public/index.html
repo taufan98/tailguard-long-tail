@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="TailGuard — autonomous Solana long-tail risk agent. Wallet risk, concentration and momentum decisions grounded in CoinGecko market data." />
+  <meta name="theme-color" content="#070a0f" />
+  <title>TailGuard — Solana Long-Tail Risk Agent</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 27 6v9c0 7-4.6 12.4-11 15C9.6 27.4 5 22 5 15V6Z' fill='%238dd63f'/%3E%3Cpath d='M10 16.5 14.2 20 22 11' stroke='%23070a0f' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"><span class="glow glow-green"></span><span class="glow glow-purple"></span><span class="grid-fade"></span></div>
+
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="TailGuard home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="30" height="30"><defs><linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a6e85c"/><stop offset=".55" stop-color="#8dd63f"/><stop offset="1" stop-color="#9945ff"/></linearGradient></defs><path d="M16 2 27 6v9c0 7-4.6 12.4-11 15C9.6 27.4 5 22 5 15V6Z" fill="url(#bg1)"/><path d="M10 16.5 14.2 20 22 11" stroke="#070a0f" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <span class="brand-text"><strong>TailGuard</strong><small>Solana long-tail risk agent</small></span>
+    </a>
+
+    <div class="topbar-actions">
+      <span id="healthPill" class="health-pill is-unknown" title="API health (GET /api/health)">
+        <span class="dot" aria-hidden="true"></span><span id="healthText">Checking API…</span>
+      </span>
+      <a class="attribution" href="https://www.coingecko.com" target="_blank" rel="noopener noreferrer" title="Market data attribution">
+        <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#8dd63f"/><circle cx="9" cy="10" r="1.6" fill="#070a0f"/><circle cx="15" cy="10" r="1.6" fill="#070a0f"/><path d="M8 15c1.2 1.4 6.8 1.4 8 0" stroke="#070a0f" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+        Data by <strong>CoinGecko</strong>
+      </a>
+      <span id="phantomSlot"></span>
+      <button id="exportBtn" class="btn btn-ghost" type="button">
+        <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Export Brief
+      </button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-line"></span> Autonomous agent · Solana · Long tail</p>
+        <h1>Guard the tail.<br /><span class="grad-text">Decide with data.</span></h1>
+        <p class="hero-sub">TailGuard reads a Solana wallet, prices every holding with CoinGecko, and turns concentration, momentum and liquidity into grounded <strong>TRIM / HOLD / WATCH</strong> decisions — no funds ever move.</p>
+        <div class="hero-chips" aria-label="How it works">
+          <span>① Read wallet via Solana RPC</span><span>② Price via CoinGecko</span><span>③ Agent emits decisions</span>
+        </div>
+      </div>
+      <dl class="kpi-row" aria-label="Live summary">
+        <div class="kpi"><dt>Portfolio value</dt><dd id="kpiValue">—</dd><small id="kpiValueSub">analyze a wallet</small></div>
+        <div class="kpi"><dt>Risk score</dt><dd id="kpiRisk">—</dd><small id="kpiRiskSub">0 low · 100 high</small></div>
+        <div class="kpi"><dt>Holdings</dt><dd id="kpiHoldings">—</dd><small id="kpiHoldingsSub">priced positions</small></div>
+        <div class="kpi"><dt>Scout candidates</dt><dd id="kpiScout">—</dd><small id="kpiScoutSub">Solana ecosystem</small></div>
+      </dl>
+    </section>
+
+    <div class="layout">
+      <!-- Wallet Agent -->
+      <section class="panel panel-wallet" aria-labelledby="walletTitle">
+        <div class="panel-head">
+          <div>
+            <h2 id="walletTitle"><span class="panel-icon icon-green" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17"><path d="M4 7a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v1h1a1 1 0 0 1 1 1v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="16.5" cy="13.5" r="1.4" fill="currentColor"/></svg></span>Wallet Agent</h2>
+            <p>Concentration · momentum · liquidity risk for any Solana address.</p>
+          </div>
+          <span id="walletUpdated" class="updated"></span>
+        </div>
+
+        <form id="walletForm" class="wallet-form" novalidate>
+          <label class="sr-only" for="walletInput">Solana wallet address</label>
+          <div class="input-wrap">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.8-3.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <input id="walletInput" type="text" spellcheck="false" autocomplete="off" placeholder="Solana wallet address (base58)"
+              value="HZ1JovNiVvGrGNiiYvEozEVgZ58xaU3RKwX8eACQBCt3" />
+            <button id="clearWalletBtn" class="input-clear" type="button" aria-label="Clear address" title="Clear">×</button>
+          </div>
+          <button id="analyzeBtn" class="btn btn-primary" type="submit">Analyze</button>
+        </form>
+        <p class="form-hint">Public demo wallet pre-filled — paste your own. Read-only — TailGuard never asks for keys and never sends a transaction. <span id="phantomHint"></span></p>
+        <p id="walletFormError" class="form-error" role="alert" hidden></p>
+
+        <div id="walletBody" aria-live="polite"></div>
+      </section>
+
+      <!-- Market Scout -->
+      <section class="panel panel-scout" aria-labelledby="scoutTitle">
+        <div class="panel-head">
+          <div>
+            <h2 id="scoutTitle"><span class="panel-icon icon-purple" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17"><path d="M4 19V10m6 9V5m6 14v-8m4 8H2" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span>Market Scout</h2>
+            <p>Trending Solana-ecosystem tokens, scored by the agent.</p>
+          </div>
+          <button id="scoutRefreshBtn" class="btn btn-mini" type="button" title="Refresh scout now">↻ Refresh</button>
+        </div>
+        <div id="scoutBody" aria-live="polite"></div>
+      </section>
+    </div>
+
+    <!-- Decision Log -->
+    <section class="panel panel-log" aria-labelledby="logTitle">
+      <div class="panel-head">
+        <div>
+          <h2 id="logTitle"><span class="panel-icon icon-green" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17"><path d="M5 4h14v16H5z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 9h7M8.5 13h7M8.5 17h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>Agent Decision Log</h2>
+          <p>Every verdict the agent reaches, timestamped. New entries appear when a decision changes.</p>
+        </div>
+        <div class="log-controls">
+          <label class="switch-wrap" title="Re-run scout, health and wallet analysis every 60 seconds">
+            <span>Auto-refresh 60s</span>
+            <button id="autoRefreshToggle" class="switch is-on" type="button" role="switch" aria-checked="true" aria-label="Auto-refresh every 60 seconds"><span class="switch-knob"></span></button>
+            <span id="autoRefreshCountdown" class="countdown">60s</span>
+          </label>
+          <button id="logClearBtn" class="btn btn-mini" type="button">Clear log</button>
+        </div>
+      </div>
+      <div id="logBody" aria-live="polite"></div>
+    </section>
+
+    <footer class="footer">
+      <p class="disclaimer"><strong>Disclaimer:</strong> TailGuard is an educational hackathon demo. Scores and TRIM / HOLD / WATCH decisions are automated heuristics over public market data — <strong>not financial advice</strong>. Prices by <a href="https://www.coingecko.com" target="_blank" rel="noopener noreferrer">CoinGecko</a> may be delayed or incomplete for long-tail tokens; always do your own research before trading.</p>
+      <p class="footer-meta">TailGuard · Long Tail AI Agents track · Solana read-only · Data by CoinGecko · <span id="footerHealth">API status unknown</span></p>
+    </footer>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

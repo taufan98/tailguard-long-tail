@@ -1,0 +1,15 @@
+{
+  "description": "TailGuard \u2014 autonomous Solana long-tail risk agent powered by CoinGecko data. Zero-dependency Node server.",
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "name": "tailguard",
+  "private": true,
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test \"test/*.test.mjs\""
+  },
+  "type": "module",
+  "version": "1.0.0"
+}
